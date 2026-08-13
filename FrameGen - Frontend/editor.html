@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frame Editor - FrameGenAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            purple: '#6B46C1',
+                            light: '#F3E8FF',
+                            text: '#4C1D95',
+                            canvas: '#F5F3FF'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="text-gray-800 antialiased font-sans h-screen flex flex-col overflow-hidden">
+
+    <!-- TOPBAR SEDERHANA -->
+    <nav class="flex items-center justify-between px-6 py-3 bg-white border-b border-gray-200 z-10">
+        <div class="flex items-center space-x-4">
+            <h1 class="text-xl font-bold text-brand-purple">FrameGenAI</h1>
+        </div>
+        <div class="flex space-x-3">
+            <button class="text-gray-400 hover:text-gray-700 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                </svg>
+            </button>
+            <button class="text-gray-400 hover:text-gray-700 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6" />
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN EDITOR AREA -->
+    <main class="flex-grow flex h-full">
+
+        <!-- LEFT: CANVAS PREVIEW -->
+        <div class="flex-grow bg-brand-canvas relative flex justify-center items-center p-10 overflow-y-auto">
+
+            <!-- Simulasi Kertas / Frame 4R Portrait -->
+            <div id="canvas-frame"
+                class="bg-white shadow-2xl w-[320px] h-[480px] p-4 flex flex-col items-center justify-between border border-gray-100 transition-all duration-300">
+
+                <!-- Dynamic Slot Container -->
+                <div id="canvas-slots" class="w-full flex-grow flex flex-col gap-2 mb-4">
+                </div>
+
+                <!-- Footer Text di Frame -->
+                <div class="text-center w-full">
+                    <p id="canvas-title" class="font-bold text-gray-800 text-sm">Party Event</p>
+                    <p id="canvas-subtext" class="text-xs text-gray-500">10/08/2026</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT: SETTINGS SIDEBAR -->
+        <div
+            class="w-96 bg-white border-l border-gray-200 flex flex-col h-full shadow-[-4px_0_15px_-3px_rgba(0,0,0,0.05)]">
+
+            <!-- Tabs -->
+            <div class="flex border-b border-gray-200">
+                <button
+                    class="flex-1 py-4 text-center font-bold text-brand-purple border-b-2 border-brand-purple">Layout &
+                    Specs</button>
+                <a id="tab-ai" href="editor-ai.html"
+                    class="flex-1 py-4 text-center font-medium text-gray-500 hover:text-brand-purple transition bg-gray-50">AI
+                    Design Frame</a>
+            </div>
+
+            <!-- Settings Content (Scrollable) -->
+            <div class="flex-grow p-6 overflow-y-auto">
+                <h2 class="font-bold text-lg text-gray-900 mb-1">Layout & Specs</h2>
+                <p class="text-xs text-gray-500 mb-6">Configure physical dimensions and grid version.</p>
+
+                <!-- Input Frame Name -->
+                <div class="mb-6">
+                    <label class="block text-xs font-semibold text-gray-700 mb-2 uppercase tracking-wide">Frame
+                        Name</label>
+                    <input id="input-name" type="text" value="Birthday Party"
+                        class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purple focus:border-transparent transition">
+                </div>
+
+                <!-- Paper & Orientation -->
+                <div class="mb-6">
+                    <label class="block text-xs font-semibold text-gray-700 mb-2 uppercase tracking-wide">Paper
+                        Size</label>
+                    <select id="select-size"
+                        class="w-full border border-gray-300 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purple appearance-none bg-white">
+                        <option value="4R">4R (4 x 6 inches)</option>
+                        <option value="2R">2R (2.5 x 3.5 inches)</option>
+                    </select>
+
+                    <input type="hidden" id="select-orientation" value="Portrait">
+                    <div class="flex mt-3 bg-gray-100 p-1 rounded-lg">
+                        <button type="button" data-orientation="Portrait"
+                            class="orientation-btn flex-1 bg-white text-brand-purple text-sm py-1.5 rounded shadow-sm font-medium">Portrait</button>
+                        <button type="button" data-orientation="Landscape"
+                            class="orientation-btn flex-1 text-gray-500 text-sm py-1.5 rounded font-medium hover:text-brand-purple transition">Landscape</button>
+                    </div>
+                </div>
+
+                <!-- Photo Slots Grid -->
+                <div class="mb-6">
+                    <label class="block text-xs font-semibold text-gray-700 mb-2 uppercase tracking-wide">Photo Slots
+                        Grid</label>
+                    <input type="hidden" id="select-slots" value="2">
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" data-slots="1"
+                            class="slots-btn border border-gray-200 rounded-xl p-3 flex flex-col items-center hover:border-brand-purple transition">
+                            <div class="w-6 h-10 border border-gray-300 mb-2"></div>
+                            <span class="text-xs text-gray-600">1-Panel</span>
+                        </button>
+                        <button type="button" data-slots="2"
+                            class="slots-btn border-2 border-brand-purple bg-brand-light/30 rounded-xl p-3 flex flex-col items-center relative">
+                            <span
+                                class="absolute -top-2 -right-2 bg-brand-purple text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Active</span>
+                            <div class="w-6 h-10 border border-brand-purple flex flex-col">
+                                <div class="flex-grow border-b border-brand-purple"></div>
+                                <div class="flex-grow"></div>
+                            </div>
+                            <span class="text-xs text-brand-purple font-semibold mt-2">2-Strip Split</span>
+                        </button>
+                        <button type="button" data-slots="3"
+                            class="slots-btn border border-gray-200 rounded-xl p-3 flex flex-col items-center hover:border-brand-purple transition">
+                            <div class="w-6 h-10 border border-gray-300 flex flex-col">
+                                <div class="flex-grow border-b border-gray-300"></div>
+                                <div class="flex-grow border-b border-gray-300"></div>
+                                <div class="flex-grow"></div>
+                            </div>
+                            <span class="text-xs text-gray-600">3-Grid</span>
+                        </button>
+                        <button type="button" data-slots="4"
+                            class="slots-btn border border-gray-200 rounded-xl p-3 flex flex-col items-center hover:border-brand-purple transition">
+                            <div class="w-8 h-10 border border-gray-300 grid grid-cols-2 grid-rows-2">
+                                <div class="border-r border-b border-gray-300"></div>
+                                <div class="border-b border-gray-300"></div>
+                                <div class="border-r border-gray-300"></div>
+                                <div></div>
+                            </div>
+                            <span class="text-xs text-gray-600">4-Grid (Cube)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Text & Branding Section -->
+                <div class="mb-6">
+                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-3">
+                        Text & Branding
+                    </label>
+
+                    <div class="space-y-4">
+                        <!-- Title / Extra Text -->
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Title / Event Name</label>
+                            <div class="flex gap-2 items-center">
+                                <input id="input-title" type="text" value="Party Event" placeholder="Party Event"
+                                    class="flex-grow border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purple">
+                                <input type="color" id="picker-title-color" value="#1f2937" title="Pilih Warna Title"
+                                    class="w-9 h-9 p-1 border border-gray-300 rounded-lg cursor-pointer bg-white flex-shrink-0">
+                            </div>
+                        </div>
+
+                        <!-- Subtext / Bottom Text -->
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Subtext / Date</label>
+                            <div class="flex gap-2 items-center">
+                                <input id="input-subtext" type="text" value="10/08/2026" placeholder="10/08/2026"
+                                    class="flex-grow border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purple">
+                                <input type="color" id="picker-subtext-color" value="#6b7280" title="Pilih Warna Subtext"
+                                    class="w-9 h-9 p-1 border border-gray-300 rounded-lg cursor-pointer bg-white flex-shrink-0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Action Bar -->
+            <div class="p-4 border-t border-gray-200 bg-white">
+                <button id="btn-next-ai" type="button"
+                    class="w-full bg-brand-purple hover:bg-purple-700 text-white font-semibold py-3 rounded-lg transition text-sm tracking-wide">
+                    Next / Continue to AI Generator →
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            // ============ DOM REFERENCES ============
+            const inputName = document.getElementById('input-name');
+            const selectSize = document.getElementById('select-size');
+            const orientInput = document.getElementById('select-orientation');
+            const slotsInput = document.getElementById('select-slots');
+            const inputTitle = document.getElementById('input-title');
+            const inputSubtext = document.getElementById('input-subtext');
+            const pickerTitleColor = document.getElementById('picker-title-color');
+            const pickerSubtextColor = document.getElementById('picker-subtext-color');
+            const canvasFrame = document.getElementById('canvas-frame');
+            const canvasSlots = document.getElementById('canvas-slots');
+            const canvasTitle = document.getElementById('canvas-title');
+            const canvasSubtext = document.getElementById('canvas-subtext');
+            const orientBtns = document.querySelectorAll('.orientation-btn');
+            const slotsBtns = document.querySelectorAll('.slots-btn');
+            const btnNextAi = document.getElementById('btn-next-ai');
+            const tabAi = document.getElementById('tab-ai');
+
+            // ============ HELPERS ============
+            const paperRatios = {
+                '4r': { w: 2, h: 3 },
+                '2r': { w: 1, h: 3 }
+            };
+
+            function getConfig() {
+                return {
+                    name: inputName ? inputName.value || 'My Custom Frame' : 'My Custom Frame',
+                    paperSize: selectSize ? selectSize.value || '4R' : '4R',
+                    orientation: orientInput ? orientInput.value || 'Portrait' : 'Portrait',
+                    photoSlots: slotsInput ? parseInt(slotsInput.value) || 2 : 2,
+                    extraTitle: inputTitle ? inputTitle.value || 'Party Event' : 'Party Event',
+                    subtext: inputSubtext ? inputSubtext.value || '10/08/2026' : '10/08/2026',
+                    titleColor: pickerTitleColor ? pickerTitleColor.value : '#1f2937',
+                    subtextColor: pickerSubtextColor ? pickerSubtextColor.value : '#6b7280'
+                };
+            }
+
+            function saveConfig() {
+                localStorage.setItem('pendingFrameConfig', JSON.stringify(getConfig()));
+            }
+
+            function createCanvasSlot(index) {
+                const el = document.createElement('div');
+                el.className = 'w-full flex-grow border-2 border-dashed border-gray-300 bg-gray-50 flex items-center justify-center rounded min-h-0';
+                el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>`;
+                return el;
+            }
+
+            function renderCanvasSlots(count) {
+                if (!canvasSlots) return;
+                canvasSlots.innerHTML = '';
+                const n = Math.max(1, Math.min(count, 4));
+
+                if (n === 4) {
+                    canvasSlots.className = 'w-full flex-grow grid grid-cols-2 grid-rows-2 gap-2 mb-4';
+                } else {
+                    canvasSlots.className = 'w-full flex-grow flex flex-col gap-2 mb-4';
+                }
+
+                for (let i = 1; i <= n; i++) {
+                    canvasSlots.appendChild(createCanvasSlot(i));
+                }
+            }
+
+            function applyCanvasDimensions() {
+                if (!canvasFrame || !selectSize || !orientInput) return;
+                const sizeKey = (selectSize.value || '4r').toLowerCase();
+                const ratio = paperRatios[sizeKey] || paperRatios['4r'];
+                const isLandscape = orientInput.value === 'Landscape';
+
+                let ratioW = ratio.w;
+                let ratioH = ratio.h;
+                if (isLandscape) [ratioW, ratioH] = [ratioH, ratioW];
+
+                const maxDim = 480;
+                const scale = maxDim / Math.max(ratioW, ratioH);
+
+                canvasFrame.style.width = `${ratioW * scale}px`;
+                canvasFrame.style.height = `${ratioH * scale}px`;
+            }
+
+            function syncOrientationUI() {
+                orientBtns.forEach(b => {
+                    b.className = b.dataset.orientation === orientInput.value
+                        ? 'orientation-btn flex-1 bg-white text-brand-purple text-sm py-1.5 rounded shadow-sm font-medium'
+                        : 'orientation-btn flex-1 text-gray-500 text-sm py-1.5 rounded font-medium hover:text-brand-purple transition';
+                });
+            }
+
+            function syncSlotsUI() {
+                slotsBtns.forEach(b => {
+                    const badge = b.querySelector('.absolute');
+                    if (badge) badge.remove();
+
+                    if (b.dataset.slots === slotsInput.value) {
+                        b.className = 'slots-btn border-2 border-brand-purple bg-brand-light/30 rounded-xl p-3 flex flex-col items-center relative';
+                        const span = document.createElement('span');
+                        span.className = 'absolute -top-2 -right-2 bg-brand-purple text-white text-[10px] font-bold px-2 py-0.5 rounded-full';
+                        span.textContent = 'Active';
+                        b.appendChild(span);
+                    } else {
+                        b.className = 'slots-btn border border-gray-200 rounded-xl p-3 flex flex-col items-center hover:border-brand-purple transition';
+                    }
+                });
+            }
+
+            function refreshCanvas() {
+                applyCanvasDimensions();
+                renderCanvasSlots(parseInt(slotsInput.value) || 2);
+                if (canvasTitle && inputTitle) {
+                    canvasTitle.textContent = inputTitle.value || 'Party Event';
+                    if (pickerTitleColor) canvasTitle.style.color = pickerTitleColor.value;
+                }
+                if (canvasSubtext && inputSubtext) {
+                    canvasSubtext.textContent = inputSubtext.value || '10/08/2026';
+                    if (pickerSubtextColor) canvasSubtext.style.color = pickerSubtextColor.value;
+                }
+            }
+
+            function onChange() {
+                refreshCanvas();
+                saveConfig();
+            }
+
+            // ============ EVENT LISTENERS ============
+            [inputName, inputTitle, inputSubtext, pickerTitleColor, pickerSubtextColor].forEach(el => {
+                if (el) el.addEventListener('input', onChange);
+            });
+
+            if (selectSize) selectSize.addEventListener('change', onChange);
+
+            orientBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    orientInput.value = btn.dataset.orientation;
+                    syncOrientationUI();
+                    onChange();
+                });
+            });
+
+            slotsBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    slotsInput.value = btn.dataset.slots;
+                    syncSlotsUI();
+                    onChange();
+                });
+            });
+
+            if (btnNextAi) {
+                btnNextAi.addEventListener('click', () => {
+                    saveConfig();
+                    window.location.href = 'editor-ai.html';
+                });
+            }
+
+            if (tabAi) {
+                tabAi.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    saveConfig();
+                    window.location.href = 'editor-ai.html';
+                });
+            }
+
+            // ============ INIT ON PAGE LOAD ============
+            document.addEventListener('DOMContentLoaded', () => {
+                let config = null;
+                try {
+                    const raw = localStorage.getItem('pendingFrameConfig');
+                    if (raw) config = JSON.parse(raw);
+                } catch (e) { /* ignore */ }
+
+                if (config) {
+                    if (inputName && config.name) inputName.value = config.name;
+                    if (selectSize && config.paperSize) selectSize.value = config.paperSize;
+                    if (orientInput && config.orientation) orientInput.value = config.orientation;
+                    if (slotsInput && config.photoSlots) slotsInput.value = String(config.photoSlots);
+                    if (inputTitle && config.extraTitle) inputTitle.value = config.extraTitle;
+                    if (inputSubtext && config.subtext) inputSubtext.value = config.subtext;
+                    if (pickerTitleColor && config.titleColor) pickerTitleColor.value = config.titleColor;
+                    if (pickerSubtextColor && config.subtextColor) pickerSubtextColor.value = config.subtextColor;
+                }
+
+                syncOrientationUI();
+                syncSlotsUI();
+                refreshCanvas();
+            });
+        })();
+    </script>
+
+</body>
+
+</html>
