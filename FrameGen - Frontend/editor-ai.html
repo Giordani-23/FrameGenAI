@@ -7,7 +7,6 @@
     <title>AI Design Frame - FrameGenAI</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://js.puter.com/v2/"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -17,7 +16,7 @@
                             purple: '#6B46C1',
                             light: '#F3E8FF',
                             text: '#4C1D95',
-                            canvas: '#2D3748' // Warna canvas jadi gelap untuk preview desain
+                            canvas: '#1A202C' // Dark canvas preview
                         }
                     },
                     fontFamily: {
@@ -58,60 +57,55 @@
     <main class="flex-grow flex h-full">
 
         <!-- LEFT: CANVAS PREVIEW (AI RESULT) -->
-        <div class="flex-grow bg-brand-canvas relative flex flex-col justify-center items-center p-6 overflow-y-auto">
+        <div id="preview-canvas-container" class="flex-grow bg-brand-canvas relative flex flex-col items-center justify-start sm:justify-center p-6 overflow-y-auto" style="overflow-y: auto !important;">
 
-            <!-- Simulasi Hasil Generate AI (Cyberpunk Floral) -->
+            <!-- Canvas Preview (Placeholder / Generated AI Result with transparent punched slots) -->
             <div id="canvas-preview"
-                class="shadow-2xl p-4 flex flex-col items-center justify-between rounded-xl relative overflow-hidden transition-all duration-300"
-                style="width:320px; height:480px; background: linear-gradient(to bottom right, #2a0a29, #14051c); background-image: url('https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?q=80&w=600&auto=format&fit=crop'); background-size: cover; background-blend-mode: overlay;">
+                class="shadow-2xl flex flex-col items-center justify-between rounded-xl relative overflow-hidden transition-all duration-300 flex-shrink-0 bg-slate-900 border border-slate-700/50"
+                style="background-size: 100% 100% !important; background-repeat: no-repeat !important; background-position: center !important; box-sizing: border-box;">
 
-                <!-- Overlay Pattern -->
-                <div class="absolute inset-0 bg-fuchsia-900/30 mix-blend-color-burn"></div>
+                <!-- Sticker Layer -->
+                <div id="sticker-layer" class="absolute inset-0 z-20 pointer-events-none overflow-hidden"></div>
 
                 <!-- Dynamic Photo Slots Container -->
-                <div id="slots-container" class="w-full flex-grow flex flex-col z-10 gap-2">
-                    <!-- Slot Foto 1 -->
-                    <div
-                        class="w-full flex-grow border border-dashed border-white/50 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center rounded-lg">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white/70 mb-1" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                        <span class="text-white/70 text-xs font-semibold tracking-widest">SLOT 1</span>
-                    </div>
-
-                    <!-- Slot Foto 2 -->
-                    <div
-                        class="w-full flex-grow border border-dashed border-white/50 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center rounded-lg">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white/70 mb-1" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                        <span class="text-white/70 text-xs font-semibold tracking-widest">SLOT 2</span>
-                    </div>
+                <div id="slots-container" class="w-full flex-grow flex flex-col z-10" style="padding: 3% 4%; gap: 2%;">
+                    <!-- Dynamic slots rendered via JS -->
                 </div>
 
-                <!-- Text Branding Preview (TAMBAHKAN INI) -->
-                <div class="z-10 text-center pt-2 w-full border-t border-white/20">
-                    <h4 id="preview-title" class="text-white font-bold text-sm tracking-wide drop-shadow">Party Event
-                    </h4>
+                <!-- Text Branding Preview -->
+                <div id="branding-container" class="z-10 text-center w-full border-t border-white/20" style="padding: 2% 4%;">
+                    <h4 id="preview-title" class="text-white font-bold text-sm tracking-wide drop-shadow">Party Event</h4>
                     <p id="preview-subtext" class="text-white/80 text-[11px] font-medium drop-shadow">10/08/2026</p>
                 </div>
             </div>
 
-            <!-- Export Button Area -->
-            <div class="mt-8 w-fit items-center bg-white/10 backdrop-blur-md p-3 rounded-xl border border-white/10">
-                <button id="btn-export"
-                    class="bg-brand-purple hover:bg-purple-700 text-white text-sm px-4 py-2 rounded-lg font-semibold transition flex items-center shadow-lg cursor-pointer">
-                    Export Final Asset & Save
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                </button>
+            <!-- Action Area & Prompt Inspector -->
+            <div class="mt-6 flex flex-col items-center gap-3 max-w-lg w-full">
+                <div class="flex gap-3 w-full justify-center">
+                    <button id="btn-regenerate" disabled
+                        class="bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm px-4 py-2.5 rounded-lg font-semibold transition flex items-center border border-white/20 shadow-md cursor-pointer">
+                        🎲 Re-roll / Generate Ulang
+                    </button>
+
+                    <button id="btn-export" disabled
+                        class="bg-brand-purple hover:bg-purple-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm px-6 py-2.5 rounded-lg font-semibold transition flex items-center shadow-lg cursor-pointer">
+                        Export Final Asset & Save
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Prompt Inspector Badge for Verification -->
+                <div id="prompt-debug-box" class="w-full bg-black/40 backdrop-blur-md rounded-lg p-3 border border-white/10 text-left hidden">
+                    <div class="flex items-center justify-between text-[11px] font-semibold text-purple-300 mb-1">
+                        <span>🔍 Final AI Prompt Sent (Cloudflare FLUX.1)</span>
+                        <span id="prompt-specs-badge" class="bg-purple-900/60 text-purple-200 px-2 py-0.5 rounded text-[10px]">4R • Portrait • 2 Slots</span>
+                    </div>
+                    <p id="prompt-debug-text" class="text-[11px] text-gray-300 leading-relaxed font-mono select-all bg-black/30 p-2 rounded border border-white/5 break-words"></p>
+                </div>
             </div>
         </div>
 
@@ -129,7 +123,7 @@
             </div>
 
             <!-- Settings Content -->
-            <div class="flex-grow p-6 flex flex-col">
+            <div class="flex-grow p-6 flex flex-col overflow-y-auto">
                 <h2 class="font-bold text-lg text-gray-900 mb-1">AI Design Frame</h2>
                 <p class="text-xs text-gray-500 mb-6">Craft your background via descriptors and style choices.</p>
 
@@ -144,7 +138,7 @@
                         </svg>
                         Style/Vibe Preset
                     </label>
-                    <div class="flex flex-wrap gap-2">
+                    <div class="flex flex-wrap gap-2" id="preset-container">
                         <button type="button"
                             class="preset-btn border border-gray-200 text-gray-600 text-xs px-3 py-1.5 rounded-full hover:border-brand-purple transition cursor-pointer"
                             data-preset="floral">Floral Pastel</button>
@@ -181,6 +175,29 @@
                     </div>
                 </div>
 
+                <!-- Decorative Elements (Stickers) -->
+                <div class="mb-6">
+                    <label
+                        class="block text-xs font-semibold text-gray-700 mb-2 uppercase tracking-wide flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1 text-brand-purple" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Decorations & Stickers
+                    </label>
+                    <div class="flex flex-wrap gap-2" id="sticker-palette">
+                        <button type="button" class="sticker-btn text-xl p-2 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-brand-purple transition cursor-pointer" data-emoji="✨">✨</button>
+                        <button type="button" class="sticker-btn text-xl p-2 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-brand-purple transition cursor-pointer" data-emoji="🎉">🎉</button>
+                        <button type="button" class="sticker-btn text-xl p-2 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-brand-purple transition cursor-pointer" data-emoji="🎂">🎂</button>
+                        <button type="button" class="sticker-btn text-xl p-2 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-brand-purple transition cursor-pointer" data-emoji="🎀">🎀</button>
+                        <button type="button" class="sticker-btn text-xl p-2 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-brand-purple transition cursor-pointer" data-emoji="💖">💖</button>
+                        <button type="button" class="sticker-btn text-xl p-2 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-brand-purple transition cursor-pointer" data-emoji="📸">📸</button>
+                        <button type="button" class="sticker-btn text-xl p-2 rounded-lg border border-gray-200 hover:bg-purple-50 hover:border-brand-purple transition cursor-pointer" data-emoji="🎈">🎈</button>
+                    </div>
+                    <p class="text-[10px] text-gray-400 mt-1">Click to add • Drag to move • Double click to delete</p>
+                </div>
+
                 <!-- Prompt Description -->
                 <div class="mb-6 flex-grow">
                     <div class="flex justify-between items-end mb-2">
@@ -197,13 +214,14 @@
                             class="text-[10px] font-bold text-gray-400 hover:text-red-500 uppercase cursor-pointer">Clear</button>
                     </div>
                     <textarea id="input-prompt"
-                        class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purple h-32 resize-none text-gray-700 leading-relaxed shadow-inner">Neon pink cherry blossoms, glowing line art, deep dark background, cyberpunk aesthetics, sharp vector style elements intertwining with the photo slots.</textarea>
+                        class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purple h-32 resize-none text-gray-700 leading-relaxed shadow-inner"
+                        placeholder="Deskripsikan detail desain tambahan di sini...">Soft pastel floral botanical garden with delicate cherry blossoms, gentle watercolor tones.</textarea>
                 </div>
 
                 <!-- Action Buttons -->
                 <div class="mt-auto space-y-3">
                     <button id="btn-generate"
-                        class="w-full bg-brand-purple hover:bg-purple-700 text-white font-bold py-3 rounded-lg transition flex items-center justify-center shadow-lg shadow-purple-200">
+                        class="w-full bg-brand-purple hover:bg-purple-700 text-white font-bold py-3 rounded-lg transition flex items-center justify-center shadow-lg shadow-purple-200 cursor-pointer">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -212,319 +230,14 @@
                         Generate Frame (AI)
                     </button>
                     <a href="editor.html"
-                        class="w-full bg-brand-light text-brand-purple hover:bg-purple-200 font-bold py-3 rounded-lg transition flex items-center justify-center block text-center">
-                        &larr; Sebelumnya
+                        class="w-full bg-brand-light text-brand-purple hover:bg-purple-200 font-bold py-3 rounded-lg transition flex items-center justify-center block text-center cursor-pointer">
+                        &larr; Sebelumnya (Layout & Specs)
                     </a>
                 </div>
             </div>
         </div>
     </main>
-    <script>
-            (function () {
-                // ============ STATE ============
-                let currentAiImageUrl = 'https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?q=80&w=600&auto=format&fit=crop';
-
-                // ============ HELPERS ============
-
-                /** Convert Base64 Data URL to Blob */
-                function dataURLtoBlob(dataurl) {
-                    const arr = dataurl.split(',');
-                    const mime = arr[0].match(/:(.*?);/)[1];
-                    const bstr = atob(arr[1]);
-                    let n = bstr.length;
-                    const u8arr = new Uint8Array(n);
-                    while (n--) {
-                        u8arr[n] = bstr.charCodeAt(n);
-                    }
-                    return new Blob([u8arr], { type: mime });
-                }
-
-                /** Create a single photo-slot element (AI-themed) */
-                function createSlotElement(index) {
-                    const slot = document.createElement('div');
-                    slot.className = 'flex-grow border border-dashed border-white/50 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center rounded-lg min-h-0';
-                    slot.innerHTML = `
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white/70 mb-1" fill="none"
-            viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-        <span class="text-white/70 text-xs font-semibold tracking-widest">SLOT ${index}</span>
-    `;
-                    return slot;
-                }
-
-                /** Render N slots with correct layout (flex-col for 1-3, grid 2×2 for 4) */
-                function renderSlots(count) {
-                    const container = document.getElementById('slots-container');
-                    if (!container) return;
-                    container.innerHTML = '';
-                    const n = Math.max(1, Math.min(count, 4));
-
-                    if (n === 4) {
-                        container.className = 'w-full flex-grow grid grid-cols-2 grid-rows-2 gap-2 z-10';
-                    } else {
-                        container.className = 'w-full flex-grow flex flex-col z-10 gap-2';
-                    }
-
-                    for (let i = 1; i <= n; i++) {
-                        container.appendChild(createSlotElement(i));
-                    }
-                }
-
-                /** Apply canvas dimensions based on orientation */
-                function applyCanvasDimensions(orientation) {
-                    const canvas = document.getElementById('canvas-preview');
-                    if (!canvas) return;
-                    const isLandscape = orientation === 'Landscape';
-                    canvas.style.width = isLandscape ? '480px' : '320px';
-                    canvas.style.height = isLandscape ? '320px' : '480px';
-                }
-
-                // ============ INIT ON PAGE LOAD ============
-                document.addEventListener('DOMContentLoaded', () => {
-                    let config = null;
-                    try {
-                        const raw = localStorage.getItem('pendingFrameConfig');
-                        if (raw) config = JSON.parse(raw);
-                    } catch (e) {
-                        console.warn('Could not parse pendingFrameConfig:', e);
-                    }
-
-                    if (config) {
-                        // Title & subtext
-                        const previewTitle = document.getElementById('preview-title');
-                        const previewSubtext = document.getElementById('preview-subtext');
-                        if (previewTitle) {
-                            previewTitle.textContent = config.extraTitle || 'Party Event';
-                            // ⚡ Tambahkan baris ini untuk menerapkan warna title:
-                            if (config.titleColor) previewTitle.style.color = config.titleColor;
-                        }
-
-                        if (previewSubtext) {
-                            previewSubtext.textContent = config.subtext || '10/08/2026';
-                            // ⚡ Tambahkan baris ini untuk menerapkan warna subtext:
-                            if (config.subtextColor) previewSubtext.style.color = config.subtextColor;
-                        }
-
-                        // Orientation → canvas dimensions
-                        applyCanvasDimensions(config.orientation || 'Portrait');
-
-                        // Photo slots → dynamic grid / column
-                        renderSlots(config.photoSlots || 2);
-                    }
-                });
-
-                // ============ GENERATE BUTTON (NESTJS BACKEND INTEGRATION) ============
-                const btnGenerate = document.getElementById('btn-generate');
-
-                if (btnGenerate) {
-                    btnGenerate.addEventListener('click', async () => {
-                        const promptInput = document.getElementById('input-prompt');
-                        const userPrompt = promptInput ? promptInput.value.trim() : '';
-
-                        if (!userPrompt) {
-                            alert('Silakan ketik prompt deskripsi desain terlebih dahulu!');
-                            return;
-                        }
-
-                        const originalHTML = btnGenerate.innerHTML;
-                        btnGenerate.disabled = true;
-                        btnGenerate.innerHTML = `
-                    <svg class="animate-spin h-5 w-5 mr-2 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    ✨ AI Sedang Melukis...
-                `;
-
-                        try {
-                            // ⚡ 1. Racik prompt estetik agar hasilnya pas untuk frame
-                            const finalPrompt = `${userPrompt}, aesthetic frame layout, empty clean center space for photo placement, border decoration, 8k resolution, highly detailed`;
-
-                            // ⚡ 2. Generate Gambar langsung via Puter.js
-                            // ⚡ Tambahkan parameter nama model 'flux-schnell' atau 'flux-dev'
-                            const imgElement = await puter.ai.txt2img(finalPrompt, { model: 'flux-schnell' });
-
-                            if (imgElement && imgElement.src) {
-                                currentAiImageUrl = imgElement.src;
-                                const canvasPreview = document.getElementById('canvas-preview');
-                                if (canvasPreview) {
-                                    canvasPreview.style.backgroundImage = `url('${currentAiImageUrl}')`;
-                                }
-                            } else {
-                                throw new Error('Gagal mendapatkan gambar dari Puter.js');
-                            }
-
-                        } catch (error) {
-                            console.error('AI Generation Error:', error);
-                            alert(`Gagal Generate: ${error.message}`);
-                        } finally {
-                            btnGenerate.disabled = false;
-                            btnGenerate.innerHTML = originalHTML;
-                        }
-                    });
-                }
-
-                // ============ SAVE & EXPORT BUTTON (SHOW SAVE FILE PICKER & DATABASE SAVE) ============
-                const btnExport = document.getElementById('btn-export') || document.getElementById('btn-save');
-                if (btnExport) {
-                    btnExport.addEventListener('click', async () => {
-                        const canvasElement = document.getElementById('canvas-preview');
-                        if (!canvasElement) {
-                            alert('Elemen canvas preview tidak ditemukan!');
-                            return;
-                        }
-
-                        // 1. Trigger Klik: Ubah status tombol jadi Loading
-                        const originalHTML = btnExport.innerHTML;
-                        btnExport.innerText = '⏳ Saving...';
-                        btnExport.disabled = true;
-
-                        try {
-                            // Tangkap tampilan canvas preview
-                            const canvas = await html2canvas(canvasElement, {
-                                scale: 3,
-                                useCORS: true,
-                                allowTaint: true,
-                                logging: false
-                            });
-                            const imageUri = canvas.toDataURL('image/png');
-
-                            // Persiapkan metadata frame
-                            const savedConfig = localStorage.getItem('pendingFrameConfig');
-                            const config = savedConfig ? JSON.parse(savedConfig) : {};
-                            const promptValue = document.getElementById('input-prompt')?.value || 'AI Generated Design';
-
-                            const payload = {
-                                name: config.name || 'My AI Frame',
-                                paperSize: config.paperSize || '4R',
-                                orientation: config.orientation || 'Portrait',
-                                photoSlots: `${config.photoSlots || 2}-Slot Split`,
-                                hasBranding: true,
-                                extraTitle: config.extraTitle || 'Party Event',
-                                subtext: config.subtext || '',
-                                stylePreset: 'Custom Prompt',
-                                promptDescription: promptValue,
-                                imageUrl: imageUri
-                            };
-
-                            // STEP 1: Simpan data ke Backend NestJS TERLEBIH DAHULU
-                            const response = await fetch('http://localhost:3000/frames', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify(payload)
-                            });
-
-                            if (!response.ok) {
-                                const errData = await response.json().catch(() => ({}));
-                                throw new Error(errData.message || `Gagal menyimpan data ke Database (${response.status})`);
-                            }
-
-                            // STEP 2: Konversi Base64 ke Blob & Buka Jendela "Save As..." (Native File Picker)
-                            const blob = dataURLtoBlob(imageUri);
-                            const defaultFileName = `${(config.name || 'frame-ai').toLowerCase().replace(/\s+/g, '-')}.png`;
-
-                            if ('showSaveFilePicker' in window) {
-                                try {
-                                    const fileHandle = await window.showSaveFilePicker({
-                                        suggestedName: defaultFileName,
-                                        types: [
-                                            {
-                                                description: 'PNG Image',
-                                                accept: { 'image/png': ['.png'] }
-                                            }
-                                        ]
-                                    });
-
-                                    const writableStream = await fileHandle.createWritable();
-                                    await writableStream.write(blob);
-                                    await writableStream.close();
-
-                                    alert('🎉 Frame berhasil disimpan ke Database dan didownload ke komputer kamu!');
-                                    localStorage.removeItem('pendingFrameConfig');
-                                    window.location.href = 'collections.html';
-                                } catch (pickerErr) {
-                                    // STEP 3: Penanganan Cancel di File Picker
-                                    if (pickerErr.name === 'AbortError') {
-                                        alert('ℹ️ Data frame BERHASIL disimpan ke Database, namun download file lokal dibatalkan.');
-                                        localStorage.removeItem('pendingFrameConfig');
-                                        window.location.href = 'collections.html';
-                                    } else {
-                                        console.error('File Picker Error:', pickerErr);
-                                        alert(`Data frame tersimpan di Database, namun terjadi kesalahan saat menyimpan file lokal: ${pickerErr.message}`);
-                                    }
-                                }
-                            } else {
-                                // Fallback jika browser tidak mendukung showSaveFilePicker
-                                const downloadLink = document.createElement('a');
-                                const blobUrl = URL.createObjectURL(blob);
-                                downloadLink.href = blobUrl;
-                                downloadLink.download = defaultFileName;
-                                document.body.appendChild(downloadLink);
-                                downloadLink.click();
-                                document.body.removeChild(downloadLink);
-                                URL.revokeObjectURL(blobUrl);
-
-                                alert('🎉 Frame berhasil disimpan ke Database & didownload!');
-                                localStorage.removeItem('pendingFrameConfig');
-                                window.location.href = 'collections.html';
-                            }
-
-                        } catch (error) {
-                            console.error('Export Error:', error);
-                            alert(`Terjadi kesalahan: ${error.message}`);
-                        } finally {
-                            // Cleanup: Kembalikan tampilan tombol seperti semula
-                            btnExport.innerHTML = originalHTML;
-                            btnExport.disabled = false;
-                        }
-                    });
-                }
-            })();
-
-        // 1. Dictionary / Daftar Template Prompt untuk Setiap Style
-        const promptTemplates = {
-            floral: "Soft pastel floral patterns, elegant botanical line art, soft ambient lighting, gentle aesthetic background, with delicate watercolor botanical leaves framing all four corners, 8k resolution.",
-            y2k: "Y2K nostalgia aesthetic, metallic chrome heart accents, holographic gradients, with chrome star and heart emblems on all four corners, vibrant neon pastel.",
-            retro: "Retro 90s vintage poster style, subtle film grain, nostalgic warm pastel tones, with warm retro border accents on the four corners, clean composition.",
-            cyberpunk: "Cyberpunk neon theme, glowing pink and blue lights, dark futuristic urban backdrop, with glowing neon HUD lines and tech accents framing all four corners, high contrast.",
-            minimalist: "Minimalist black and white design, luxury white marble texture, with subtle clean gold foil filigree line ornaments on the four corners.",
-            ghibli: "Studio Ghibli style background, soft painterly sky, fluffy white clouds, with gentle hand-drawn anime flowers and sparkle accents framing the four corners, peaceful and dreamy.",
-            hologlass: "Modern glassmorphism aesthetic, translucent frosted glass panels, iridescent holographic light refractions, with subtle frosted glass corner frames, clean composition.",
-            clay: "3D claymorphism aesthetic, cute smooth clay art elements, soft pastel lighting, with cute rounded 3D clay hearts on the four corners, playful cozy composition.",
-            darkacademia: "Dark academia aesthetic, moody vintage library feel, dried pressed flowers, with intricate gold leaf corner ornaments framing all four corners, dark mahogany background.",
-            cosmic: "Deep space galaxy background, glowing vibrant nebula dust, deep violet gradient, with shimmering magical stars and celestial sparkles framing all four corners.",
-            watercolor: "Soft watercolor splash texture, elegant pastel color wash, subtle gold dust specks, gentle watercolor paper grain, dreamy artistic frame backdrop."
-        };
-
-        // 2. Ambil elemen DOM
-        const presetButtons = document.querySelectorAll('.preset-btn');
-        const promptTextarea = document.querySelector('textarea'); // Atau pakai document.getElementById('prompt-input') jika ada ID-nya
-
-        // 3. Pasang Event Listener ke Setiap Button
-        presetButtons.forEach(button => {
-            button.addEventListener('click', () => {
-                const presetKey = button.getAttribute('data-preset');
-
-                if (promptTemplates[presetKey]) {
-                    // Isi prompt description dengan template yang dipilih
-                    promptTextarea.value = promptTemplates[presetKey];
-
-                    // OPTIONAL: Memberikan efek visual tombol yang sedang aktif
-                    presetButtons.forEach(b => b.classList.remove('ring-2', 'ring-purple-500', 'border-purple-500'));
-                    button.classList.add('ring-2', 'ring-purple-500', 'border-purple-500');
-                }
-            });
-        });
-        const clearBtn = document.getElementById('btn-clear');
-        const promptInput = document.getElementById('input-prompt');
-
-        clearBtn.addEventListener('click', () => {
-            promptInput.value = ''; // Mengosongkan isi textarea
-        });
-    </script>
-
+    <script src="editor-ai.js"></script>
 </body>
 
 </html>
