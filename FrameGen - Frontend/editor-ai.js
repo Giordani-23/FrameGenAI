@@ -4,30 +4,30 @@ let currentPreset = 'floral';
 
 // ============ PROMPT STRUCTURAL 2D WRAPPER & HELPERS ============
 
-/**
- * 5-Layer Prompt Engineering System khusus untuk FLUX.1 Schnell
- */
+function getPaperSpecs(paperSize) {
+  const specs = {
+    'Strip': { width: 416, height: 1040, ratioText: "ultra-tall vertical strip layout, 1:2.5 aspect ratio" },
+    '4R': { width: 512, height: 768, ratioText: "standard 2:3 portrait photo frame ratio" },
+    '2R': { width: 512, height: 683, ratioText: "3:4 vertical frame layout" },
+  };
+  const key = Object.keys(specs).find(k => k.toLowerCase() === String(paperSize || '').toLowerCase());
+  return specs[key] || specs[paperSize] || specs['Strip'];
+}
+
 function buildFinalPrompt(userPrompt) {
   const configRaw = localStorage.getItem('pendingFrameConfig');
   const config = configRaw ? JSON.parse(configRaw) : {};
-  const paperSize = config.paperSize || '4R';
+  const paperSize = config.paperSize || 'Strip';
   const orientation = config.orientation || 'portrait';
   const titleColor = config.titleColor || '';
+  const spec = getPaperSpecs(paperSize);
 
-  // 1. Quality & Style Boosters
   const qualityKeywords = "masterpiece graphic design, trending on Dribbble, ultra-clean vector lines, professional print template, sharp crisp details, 8k resolution";
-  
-  // 2. Composition & Border Focus
   const borderRule = "intricate corner decorations, elegant ornate edge-to-edge frame borders, perfectly balanced symmetrical composition";
-
-  // 3. Strict Center Exclusion
-  const centerExclusion = "IMPORTANT: The center background MUST be clean and empty for photo placeholders. DO NOT draw any portraits, faces, internal boxes, or central focal points.";
-
-  // 4. Color Integration
+  const centerExclusion = "IMPORTANT: Keep the center background completely clean and empty for photo placeholders. DO NOT draw any portraits, faces, internal boxes, or central focal points.";
   const colorSpec = titleColor ? `harmonious color palette with ${titleColor} accent highlights` : "vibrant cohesive color palette";
 
-  // RAKIT FINAL PROMPT
-  return `A high-end 2D photobooth frame background design for ${paperSize} paper in ${orientation} orientation. Theme: ${userPrompt}. Style: ${qualityKeywords}. Framing: ${borderRule}, ${colorSpec}. ${centerExclusion}. Full bleed print design, flawless graphic aesthetic.`;
+  return `A high-end 2D photobooth frame background design for ${paperSize} paper in ${orientation} orientation. Layout: ${spec.ratioText}. Theme: ${userPrompt}. Style: ${qualityKeywords}. Framing: ${borderRule}, ${colorSpec}. ${centerExclusion}. Full bleed print design graphic asset.`;
 }
 
 /**
@@ -62,7 +62,7 @@ function dataURLtoBlob(dataurl) {
 /** Create a single photo-slot element (AI-themed overlay) */
 function createSlotElement(index) {
     const slot = document.createElement('div');
-    slot.className = 'slot-placeholder flex-grow border border-dashed border-white/60 bg-black/30 backdrop-blur-[2px] flex flex-col items-center justify-center rounded-lg min-h-0 transition-all';
+    slot.className = 'slot-placeholder flex-grow border border-dashed border-white/60 bg-black/30 backdrop-blur-[2px] flex flex-col items-center justify-center rounded-lg min-h-0 transition-all shadow-md';
     slot.setAttribute('data-slot-placeholder', 'true');
     slot.innerHTML = `
         <div data-html2canvas-ignore="true" class="flex flex-col items-center justify-center">
@@ -71,7 +71,7 @@ function createSlotElement(index) {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
-            <span class="text-white/80 text-xs font-bold tracking-widest drop-shadow">SLOT ${index}</span>
+            <span class="text-white/80 text-xs font-bold tracking-widest">SLOT ${index}</span>
         </div>
     `;
     return slot;
@@ -259,6 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (canvasPreview) {
         canvasPreview.style.backgroundImage = 'none';
         canvasPreview.style.backgroundColor = '#0f172a';
+        canvasPreview.classList.remove('has-ai-bg');
     }
 
     const btnExport = document.getElementById('btn-export');
@@ -382,6 +383,7 @@ async function executeAiGeneration() {
             canvasPreview.style.backgroundRepeat = 'no-repeat';
             canvasPreview.style.backgroundPosition = 'center';
             canvasPreview.style.backgroundColor = '#1e293b'; // Background canvas netral
+            canvasPreview.classList.add('has-ai-bg'); // Aktifkan mode hilang shadow pada slot
         }
 
         currentAiImageUrl = imageUrl;

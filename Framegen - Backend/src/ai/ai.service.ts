@@ -97,7 +97,7 @@ export class AiService {
     const timeoutId = setTimeout(() => controller.abort(), 60000); // 60 detik timeout
 
     try {
-      this.logger.log(`📡 Menghubungi Cloudflare Workers AI FLUX.1 (Timeout 60s)...`);
+      this.logger.log(`Menghubungi Cloudflare Workers AI FLUX.1 (Timeout 60s)...`);
       const response = await fetch(cfUrl, {
         method: 'POST',
         headers: {
